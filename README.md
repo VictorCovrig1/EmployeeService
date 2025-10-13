@@ -20,8 +20,6 @@ Simple CRUD WebAPI used getting, inserting and manipulated data related to emplo
 * .Net 9.0
 * Entity Framework Core
 * Docker (with Docker Compose)
-* xUnit
-* Moq
 * SQL Server
 
 ## Arhitectural Pattern
