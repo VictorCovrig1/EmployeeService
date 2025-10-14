@@ -1,28 +1,21 @@
-using EmployeeService.Model;
-using EmployeeService.Model.DTOs.Commands;
+using EmployeeService.DTOs.Commands;
+using EmployeeService.DTOs.Queries;
 using EmployeeService.Services.Command;
 using EmployeeService.Services.Query;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EmployeeService.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class EmployeeController : ControllerBase
+    public class EmployeeController(IMediator mediator) : ControllerBase
     {
-        private readonly IQueryService _queryService;
-        private readonly ICommandService _commandService;
-
-        public EmployeeController(ICommandService commandService, IQueryService queryService)
-        {
-            _commandService = commandService;
-            _queryService = queryService;
-        }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetEmployee(int id)
         {
-            var result = await _queryService.GetEmployeeAsync(id);
+            var result = await mediator.Send(new EmployeeQuery(id));
 
             if (result == null)
                 return NotFound();
@@ -31,38 +24,47 @@ namespace EmployeeService.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetEmployees([FromQuery] QueryParams parms)
+        public async Task<IActionResult> GetEmployees([FromQuery] PaginatedQueryParamsDto parms)
         {
-            var result = await _queryService.GetEmployeesAsync(parms);
+            var paginatedQuery = new PaginatedEmployeeQuery(parms.PageIndex, 
+                parms.PageSize, parms.SafePageSize, parms.SortOrder, parms.FilterKey);
+
+            var result = await mediator.Send(paginatedQuery);
 
             if (result == null)
                 return NotFound();
 
-            return Ok(new { result.Employees, result.HasPreviousPage, result.HasNextPage, result.TotalPages });
+            return Ok(result);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteEmployee(int id)
         {
-            return await _commandService.DeleteEmployeeAsync(id) ?
-                Ok() : 
-                BadRequest();
+            return await mediator.Send(new DeleteEmployeeCommand(id)) ?
+                NoContent() :
+                StatusCode(StatusCodes.Status500InternalServerError);
         }
 
         [HttpPut]
         public async Task<IActionResult> UpdateEmployee(EmployeeUpdateDto employee)
         {
-            return await _commandService.UpdateEmployeeAsync(employee) ? 
-                Ok() : 
-                BadRequest();
+            var updateCommand = new UpdateEmployeeCommand(employee.EmployeeId, employee.DepartmentId, employee.FunctionId, employee.PostTitle, 
+                employee.FirstName, employee.LastName, employee.BirthDate, employee.EmploymentDate, employee.Salary);
+
+            return await mediator.Send(updateCommand) ?
+                NoContent() :
+                StatusCode(StatusCodes.Status500InternalServerError);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateEmployee(EmployeeCreateDto employee)
         {
-            return await _commandService.CreateEmployeeAsync(employee) ?
-                Ok() :
-                BadRequest();
+            var createCommand = new CreateEmployeeCommand(employee.DepartmentId, employee.FunctionId, employee.PostTitle,
+               employee.FirstName, employee.LastName, employee.BirthDate, employee.EmploymentDate, employee.Salary);
+
+            return await mediator.Send(createCommand) ?
+                Created() :
+                StatusCode(StatusCodes.Status500InternalServerError);
         }
     }
 }

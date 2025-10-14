@@ -1,6 +1,6 @@
-@EmployeeService_HostAddress = http://localhost:5113
+@EmployeeService_HostAddress = http://localhost:8080
 
-GET {{EmployeeService_HostAddress}}/api/Employee/16
+GET {{EmployeeService_HostAddress}}/api/Employee/1
 Accept: application/json
 
 ###
