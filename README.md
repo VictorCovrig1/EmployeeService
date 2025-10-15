@@ -21,6 +21,8 @@ Simple CRUD WebAPI used getting, inserting and manipulated data related to emplo
 * Entity Framework Core
 * Docker (with Docker Compose)
 * SQL Server
+* xUnit
+* Moq
 
 ## Arhitectural Pattern
 
@@ -36,6 +38,12 @@ docker-compose up --build -d
 ```
 * You can test the application using Postman or similar tool
 
+## Unit and Integration Testing
+
+* Unit and integration tests are stored in separate classes in the EmployeeService.Tests/Test folder.
+* The tests run automatically when the employee-service container is built.
+* If any test fails, the container build stops and shows a test failure error.
+
 ## Configurations
 
 * Connection to DB is configurable with ConnectionString (appsettings.Development.json)
@@ -44,7 +52,9 @@ docker-compose up --build -d
   - SA_PASSWORD
   - MSSQL_PID
 
+## Notes
+
+This project was created for practicing implementing CQRS pattern with MediatR. For small APIs like this a simpler approach should be used (MediatR adds aditional layer of complexity).
+
 ## Author
 Covrig Victor
-
-
