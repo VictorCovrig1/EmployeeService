@@ -1,13 +1,15 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /app
 
-COPY *.csproj ./
+COPY *.sln .
+COPY EmployeeService/*.csproj ./EmployeeService/
+COPY EmployeeService.Tests/*.csproj ./EmployeeService.Tests/
 RUN dotnet restore
 
 COPY . ./
 RUN dotnet build -c Release
 
-RUN dotnet test --no-build
+RUN dotnet test EmployeeService.Tests/EmployeeService.Tests.csproj
 
 RUN dotnet publish -c Release -r linux-x64 --no-self-contained -o /publish
 

@@ -1,4 +1,5 @@
 ﻿using EmployeeService.Model.Entities;
+using System.Globalization;
 
 namespace EmployeeService.Tests
 {
@@ -14,8 +15,8 @@ namespace EmployeeService.Tests
                 FirstName = "Victor",
                 LastName = "Covrig",
                 PostTitle = "Software Engineer",
-                BirthDate = DateTime.Parse("19/01/2001"),
-                EmploymentDate = DateTime.Parse("09/10/2019"),
+                BirthDate = DateTime.ParseExact("19/01/2001", "dd/MM/yyyy", CultureInfo.InvariantCulture),
+                EmploymentDate = DateTime.ParseExact("09/10/2019", "dd/MM/yyyy", CultureInfo.InvariantCulture),
                 Salary = 10000
             };
         }
